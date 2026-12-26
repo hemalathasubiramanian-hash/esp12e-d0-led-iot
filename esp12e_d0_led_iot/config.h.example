@@ -1,0 +1,35 @@
+#pragma once
+
+// ============================================================
+// ESP-12E D0 LED IoT Configuration
+// Copy this file to config.h and fill in your Wi-Fi details.
+// NEVER commit config.h with real passwords to GitHub!
+// ============================================================
+
+// 1. Wi-Fi Credentials
+#define WIFI_SSID     "YOUR_WIFI_NAME"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+// 2. Cloud MQTT Broker (must match the web dashboard)
+// Public test brokers:
+//   - "broker.emqx.io"    (TCP port 1883, Web WSS port 8084 /mqtt)
+//   - "broker.hivemq.com" (TCP port 1883, Web WSS port 8884 /mqtt)
+#define MQTT_BROKER   "broker.emqx.io"
+#define MQTT_PORT     1883
+#define MQTT_USERNAME ""   // Leave empty for public brokers
+#define MQTT_PASSWORD ""   // Leave empty for public brokers
+
+// 3. Unique Device ID (must match Device ID on the webpage!)
+// Topic format:
+//   esp12e/<DEVICE_ID>/cmd
+//   esp12e/<DEVICE_ID>/state
+//   esp12e/<DEVICE_ID>/lwt
+#define DEVICE_ID     "hemalatha-d0-led-01"
+
+// 4. LED Setup on D0 (GPIO16)
+//   true  = Active-LOW  (NodeMCU ESP-12E built-in LED on D0)
+//   false = Active-HIGH (External LED: D0 -> 220/330 Ohm -> LED+ / LED- -> GND)
+#define LED_ACTIVE_LOW true
+
+// 5. Default Blink Speed (milliseconds)
+#define DEFAULT_BLINK_MS 500
