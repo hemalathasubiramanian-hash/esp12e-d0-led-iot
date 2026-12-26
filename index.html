@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP-12E D0 LED · IoT Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1>ESP-12E D0 LED · IoT Control</h1>
+          <p>Remote control via Cloud MQTT or Local Wi-Fi · Pin <code>D0 / GPIO16</code></p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <span id="brokerPill" class="pill is-connecting">
+          <span class="dot"></span>
+          <span id="brokerPillText">Broker: Connecting…</span>
+        </span>
+        <span id="devicePill" class="pill">
+          <span class="dot"></span>
+          <span id="devicePillText">ESP-12E: Waiting</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Left Column: LED Control + Wiring -->
+      <section class="stack">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">LED Controller</h2>
+              <p class="card-subtitle">Tap the bulb or use the buttons to control your ESP-12E LED</p>
+            </div>
+            <span class="badge" id="pinModeBadge">D0 · GPIO16</span>
+          </div>
+
+          <div class="led-stage" id="ledStage">
+            <div class="led-halo">
+              <button
+                type="button"
+                id="ledBulbBtn"
+                class="led-bulb-btn"
+                title="Toggle LED"
+                aria-label="Toggle LED"
+              >
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v10" />
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                </svg>
+              </button>
+            </div>
+            <div class="led-state-text" id="ledStateText">WAITING</div>
+            <div class="led-state-meta" id="ledStateMeta">Connect your ESP-12E to sync live LED status</div>
+          </div>
+
+          <div class="control-row">
+            <button type="button" class="btn btn-on" id="btnOn">Turn ON</button>
+            <button type="button" class="btn btn-off" id="btnOff">Turn OFF</button>
+            <button type="button" class="btn btn-accent" id="btnToggle">Toggle</button>
+          </div>
+
+          <div class="subpanel">
+            <div class="subpanel-row">
+              <div>
+                <div class="subpanel-label">Blink Mode</div>
+                <div class="subpanel-hint">Uses non-blocking <code>millis()</code> timing on the ESP-12E</div>
+              </div>
+              <label class="switch" aria-label="Toggle Blink Mode">
+                <input type="checkbox" id="blinkToggle" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="slider-row">
+              <span class="subpanel-hint">Speed</span>
+              <input type="range" id="blinkSlider" min="150" max="2000" step="50" value="500" />
+              <span class="slider-value" id="blinkValue">500 ms</span>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnApplyBlink">Set</button>
+            </div>
+          </div>
+
+          <div class="subpanel">
+            <div class="subpanel-row">
+              <div>
+                <div class="subpanel-label">LED Wiring Polarity (D0 / GPIO16)</div>
+                <div class="subpanel-hint">Match your hardware so "ON" always lights the LED</div>
+              </div>
+              <div class="segmented" role="group" aria-label="LED Polarity">
+                <button type="button" id="polLowBtn" class="active" data-polarity="LOW">Built-in (LOW)</button>
+                <button type="button" id="polHighBtn" data-polarity="HIGH">External (HIGH)</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Wiring Reference -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">D0 (GPIO16) Wiring Guide</h2>
+              <p class="card-subtitle">Select your setup to see the pin connection</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Wiring Diagram Mode">
+              <button type="button" id="wireBuiltinBtn" class="active">Built-in LED</button>
+              <button type="button" id="wireExternalBtn">External LED</button>
+            </div>
+          </div>
+
+          <!-- Built-in SVG -->
+          <svg id="svgBuiltin" class="wiring-svg" viewBox="0 0 560 190" role="img" aria-label="NodeMCU ESP-12E Built-in LED on D0 GPIO16">
+            <rect x="18" y="25" width="210" height="140" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+            <text x="123" y="54" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">NodeMCU ESP-12E</text>
+            <text x="123" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">Onboard Blue LED · Pin D0</text>
+            <circle cx="123" cy="112" r="18" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+            <circle cx="123" cy="112" r="9" fill="#facc15" opacity="0.85" />
+            <text x="123" y="148" fill="#64748b" font-size="10" text-anchor="middle">No external wires required</text>
+
+            <rect x="278" y="38" width="260" height="114" rx="12" fill="#111827" stroke="#334155" stroke-width="1.5" />
+            <text x="408" y="66" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">Internal Active-LOW Logic</text>
+            <text x="298" y="96" fill="#e2e8f0" font-size="12" font-family="monospace">D0 (GPIO16) = LOW  →  LED ON</text>
+            <text x="298" y="120" fill="#94a3b8" font-size="12" font-family="monospace">D0 (GPIO16) = HIGH →  LED OFF</text>
+            <line x1="228" y1="95" x2="278" y2="95" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4" />
+          </svg>
+
+          <!-- External SVG -->
+          <svg id="svgExternal" class="wiring-svg hidden" viewBox="0 0 560 190" role="img" aria-label="ESP-12E External LED connected to D0 GPIO16 with resistor to GND">
+            <rect x="20" y="26" width="150" height="138" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+            <text x="95" y="56" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">ESP-12E</text>
+            <text x="95" y="75" fill="#94a3b8" font-size="11" text-anchor="middle">(NodeMCU)</text>
+            <text x="158" y="100" fill="#facc15" font-size="12" font-weight="700" text-anchor="end">D0 (GPIO16)</text>
+            <circle cx="170" cy="96" r="5" fill="#facc15" />
+            <text x="158" y="138" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="end">GND</text>
+            <circle cx="170" cy="134" r="5" fill="#94a3b8" />
+
+            <!-- Wire D0 to Resistor -->
+            <line x1="175" y1="96" x2="238" y2="96" stroke="#facc15" stroke-width="3" />
+            <!-- Resistor -->
+            <rect x="238" y="84" width="76" height="24" rx="5" fill="#1e293b" stroke="#fb923c" stroke-width="2" />
+            <text x="276" y="100" fill="#fed7aa" font-size="11" font-weight="700" text-anchor="middle">220Ω–330Ω</text>
+            <!-- Wire Resistor to LED -->
+            <line x1="314" y1="96" x2="386" y2="96" stroke="#facc15" stroke-width="3" />
+            <text x="350" y="87" fill="#fef08a" font-size="10" text-anchor="middle">Long (+)</text>
+
+            <!-- LED Symbol -->
+            <circle cx="426" cy="96" r="30" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+            <polygon points="416,84 416,108 438,96" fill="#22c55e" />
+            <line x1="439" y1="83" x2="439" y2="109" stroke="#e2e8f0" stroke-width="3" />
+            <text x="426" y="142" fill="#86efac" font-size="11" font-weight="600" text-anchor="middle">External LED</text>
+
+            <!-- Return Wire to GND -->
+            <polyline points="456,96 498,96 498,134 175,134" fill="none" stroke="#94a3b8" stroke-width="3" />
+            <text x="488" y="88" fill="#cbd5e1" font-size="10" text-anchor="middle">Short (−)</text>
+          </svg>
+
+          <ul class="wiring-notes" id="wiringNotes">
+            <li>On NodeMCU ESP-12E boards, the onboard LED on <code>D0 (GPIO16)</code> is <strong>Active-LOW</strong>.</li>
+            <li>Keep polarity set to <strong>Built-in (LOW)</strong> so pressing <em>Turn ON</em> lights the LED.</li>
+            <li>Note: <code>GPIO16</code> has no internal pull-up resistor, which is totally fine for LED output control.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- Right Column: Connection Settings + Telemetry + Log -->
+      <section class="stack">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Connection</h2>
+              <p class="card-subtitle">Cloud IoT works from anywhere; Local works on same Wi-Fi</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Connection Mode">
+              <button type="button" id="modeMqttBtn" class="active">Cloud MQTT</button>
+              <button type="button" id="modeHttpBtn">Local IP</button>
+            </div>
+          </div>
+
+          <!-- MQTT Settings -->
+          <div id="mqttPanel">
+            <div class="field">
+              <label for="brokerSelect">MQTT Broker (WebSocket Secure)</label>
+              <select id="brokerSelect">
+                <option value="wss://broker.emqx.io:8084/mqtt">EMQX Public (wss://broker.emqx.io:8084/mqtt)</option>
+                <option value="wss://broker.hivemq.com:8884/mqtt">HiveMQ Public (wss://broker.hivemq.com:8884/mqtt)</option>
+                <option value="custom">Custom WSS Broker URL…</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="customBrokerWrap">
+              <label for="customBrokerInput">Custom Broker WSS URL</label>
+              <input type="text" id="customBrokerInput" placeholder="wss://your-broker:8884/mqtt" />
+            </div>
+
+            <div class="field">
+              <label for="deviceIdInput">Device ID (must match <code>DEVICE_ID</code> in <code>config.h</code>)</label>
+              <input type="text" id="deviceIdInput" value="hemalatha-d0-led-01" placeholder="my-esp12e-led" />
+            </div>
+
+            <div class="topic-box" id="topicPreview">
+              Topic base: esp12e/hemalatha-d0-led-01<br />
+              CMD: /cmd · STATE: /state · LWT: /lwt
+            </div>
+
+            <div class="inline-actions">
+              <button type="button" class="btn btn-accent btn-sm" id="btnConnect">Reconnect</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshStatus">Request Status</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCopyShare">Copy Share Link</button>
+            </div>
+          </div>
+
+          <!-- Local HTTP Settings -->
+          <div id="httpPanel" class="hidden">
+            <div id="mixedContentNotice" class="notice hidden">
+              This page is opened over <strong>HTTPS</strong>. Modern browsers block direct requests to local
+              <code>http://192.168.x.x</code> devices. Either use <strong>Cloud MQTT</strong> mode above, open
+              <code>index.html</code> locally from your computer, or open your ESP-12E's built-in webpage directly.
+            </div>
+            <div class="field">
+              <label for="espIpInput">ESP-12E Local IP Address</label>
+              <input type="text" id="espIpInput" placeholder="http://192.168.1.50" />
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-accent btn-sm" id="btnHttpSync">Check Status</button>
+              <a id="openEspLink" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open ESP Page</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Device Telemetry -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Device Status</h2>
+              <p class="card-subtitle">Live telemetry reported by ESP-12E</p>
+            </div>
+            <span class="badge" id="lastSeenBadge">No data</span>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Local IP</div>
+              <div class="metric-value" id="metricIp">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Wi-Fi Signal</div>
+              <div class="metric-value" id="metricRssi">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Uptime</div>
+              <div class="metric-value" id="metricUptime">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Polarity</div>
+              <div class="metric-value" id="metricPolarity">—</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity Log -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Activity Log</h2>
+              <p class="card-subtitle">Commands sent &amp; replies received</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearLog">Clear</button>
+          </div>
+          <div class="log-list" id="logList">
+            <div class="log-empty">Waiting for activity…</div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Built for ESP-12E (ESP8266) · Pin <code>D0 (GPIO16)</code> ·
+      <a href="https://github.com/hemalathasubiramanian-hash/esp12e-d0-led-iot" target="_blank" rel="noopener noreferrer">Source &amp; Arduino Code on GitHub</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
