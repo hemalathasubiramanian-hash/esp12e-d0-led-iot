@@ -1,0 +1,21 @@
+# Never commit real Wi-Fi or MQTT credentials
+esp12e_d0_led_iot/config.h
+**/config.h
+.env
+.env.*
+*.env
+
+# Arduino / PlatformIO build outputs
+build/
+.pio/
+*.bin
+*.elf
+*.map
+*.hex
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
